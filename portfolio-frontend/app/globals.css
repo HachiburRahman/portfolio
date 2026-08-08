@@ -1,0 +1,229 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design tokens.
+
+  Direction: deep navy, cyan signal — the system used on mjubayer.dev. There is
+  no light variant on purpose; the palette only reads correctly dark, and a
+  half-hearted light mode would be worse than none.
+
+  Three surface depths do all the structural work:
+    --background   the page
+    --elevated     alternating section bands, one step up
+    --surface      cards and chips, two steps up
+*/
+@layer base {
+  :root {
+    --background: 222 47% 4%; /* #05080f */
+    --elevated: 220 50% 6%; /* #080d18 */
+    --surface: 221 46% 11%; /* #0f1629 */
+
+    --foreground: 210 40% 96%;
+    --muted: 217 33% 10%;
+    --muted-foreground: 215 20% 65%;
+
+    --card: 221 46% 11%;
+    --card-foreground: 210 40% 96%;
+    --popover: 220 50% 7%;
+    --popover-foreground: 210 40% 96%;
+
+    --primary: 188 94% 53%; /* cyan — the one accent */
+    --primary-foreground: 222 47% 5%;
+
+    --secondary: 217 33% 13%;
+    --secondary-foreground: 210 40% 92%;
+
+    --accent: 188 94% 53%;
+    --accent-foreground: 222 47% 5%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 98%;
+
+    --success: 152 62% 45%;
+
+    --border: 215 30% 18%;
+    --input: 215 28% 20%;
+    --ring: 188 94% 53%;
+
+    /* Alias kept so `text-signal` keeps meaning "the accent" everywhere. */
+    --signal: 188 94% 53%;
+
+    --radius: 1rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* The theme is dark-only; tell the browser so form controls and scrollbars
+       follow without a class toggle. */
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--signal) / 0.28);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border: 3px solid hsl(var(--background));
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--signal) / 0.5);
+  }
+}
+
+@layer components {
+  /* ---- Surfaces --------------------------------------------------------- */
+
+  /* The card treatment: raised panel, hairline top highlight, deep drop. */
+  .surface {
+    @apply rounded-2xl border border-white/[0.06] bg-surface shadow-soft;
+  }
+
+  .surface-hover {
+    @apply transition-all duration-300 hover:border-signal/20 hover:shadow-glow;
+  }
+
+  /* ---- Type ------------------------------------------------------------- */
+
+  /* Section titles fade from white into slate, which is what keeps a flat dark
+     page from reading as one grey block. */
+  .heading-gradient {
+    @apply bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent;
+  }
+
+  /* Small uppercase label. Used for column headings in the dashboard, where a
+     full badge would be too loud. */
+  .eyebrow {
+    @apply font-mono text-label uppercase text-muted-foreground;
+  }
+
+  /* Hairline rule. */
+  .rule {
+    @apply h-px w-full bg-border;
+  }
+
+  /* Underline that draws in from the left on hover, rather than appearing. */
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+
+  /* The small pill above every section heading. */
+  .eyebrow-badge {
+    @apply inline-flex items-center gap-2 rounded-full border border-signal/20 bg-signal/10
+           px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-signal;
+  }
+
+  /* ---- Chips ------------------------------------------------------------ */
+
+  /* Tech-stack pill used on project cards and in the hero. */
+  .chip {
+    @apply inline-flex items-center rounded-full border border-signal/20 bg-signal/10
+           px-2.5 py-0.5 text-[0.6875rem] font-semibold text-signal sm:text-xs;
+  }
+
+  /* Neutral variant, for anything that is not a technology. */
+  .chip-muted {
+    @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.04]
+           px-2.5 py-0.5 text-[0.6875rem] font-semibold text-muted-foreground sm:text-xs;
+  }
+
+  /* ---- Ambient glow ----------------------------------------------------- */
+
+  /* Soft radial wash behind a section. Purely decorative — always aria-hidden
+     and never sized by content. */
+  .glow {
+    @apply pointer-events-none absolute rounded-full blur-[100px];
+  }
+
+  /* ---- Long-form case study --------------------------------------------- */
+
+  .prose-dark {
+    @apply max-w-measure text-[0.9375rem] leading-[1.8] text-muted-foreground;
+  }
+  .prose-dark h2 {
+    @apply mb-4 mt-12 text-2xl font-bold tracking-tight text-foreground;
+  }
+  .prose-dark h3 {
+    @apply mb-3 mt-8 text-base font-semibold tracking-tight text-foreground;
+  }
+  .prose-dark p {
+    @apply mb-5;
+  }
+  .prose-dark ul {
+    @apply mb-5 space-y-2 pl-0;
+  }
+  .prose-dark li {
+    @apply relative pl-6;
+  }
+  .prose-dark li::before {
+    content: '';
+    @apply absolute left-0 top-[0.6875rem] size-1.5 rounded-full bg-signal;
+  }
+  .prose-dark strong {
+    @apply font-semibold text-foreground;
+  }
+  .prose-dark code {
+    @apply rounded-md border border-white/[0.06] bg-black/40 px-1.5 py-0.5
+           font-mono text-[0.8125em] text-signal;
+  }
+  .prose-dark pre {
+    @apply mb-6 overflow-x-auto rounded-xl border border-white/[0.06] bg-black/50 p-4;
+  }
+  .prose-dark pre code {
+    @apply border-0 bg-transparent p-0 text-[0.8125rem] text-slate-300;
+  }
+  .prose-dark a {
+    @apply text-signal underline decoration-signal/40 underline-offset-4
+           transition-colors hover:decoration-signal;
+  }
+}
