@@ -1,11 +1,16 @@
 import { Navbar } from '@/components/shared/navbar';
 import { Footer } from '@/components/shared/footer';
+import { WhatsAppFab } from '@/components/shared/whatsapp-fab';
 
 /**
  * Public route group — Section 04/05.
  *
  * Navbar and footer wrap every visitor-facing page. Neither contains a link to
  * the admin area, by design.
+ *
+ * The WhatsApp launcher lives here rather than in the root layout so it stays
+ * off the dashboard, where a floating "message me" button aimed at the owner
+ * would be nonsense.
  */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -22,6 +27,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
       <Footer />
+      <WhatsAppFab />
     </div>
   );
 }
