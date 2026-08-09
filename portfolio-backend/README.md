@@ -60,11 +60,35 @@ Everything is under `/api`. Reads are public; writes need the admin cookie.
 | `GET`    | `/messages`              | admin  |
 | `PUT`    | `/messages/:id/read`     | admin  |
 | `DELETE` | `/messages/:id`          | admin  |
+| `POST`   | `/uploads`               | admin  |
+| `GET`    | `/uploads`               | admin  |
+| `GET`    | `/uploads/:id`           | public |
+| `DELETE` | `/uploads/:id`           | admin  |
 
 `skills`, `experience`, `education`, `certifications`, and `social` all expose
 the same five routes as `projects` (without the slug lookup).
 
 Errors always come back as `{ "message": "…" }`.
+
+## Uploads
+
+`POST /api/uploads` takes multipart form data under the field name `files` —
+several at once — and stores the bytes in MongoDB Atlas rather than on disk,
+because Render's filesystem is wiped on every deploy. It returns one object per
+file:
+
+```json
+[{ "_id": "…", "url": "/api/uploads/…", "filename": "shot.png", "size": 20481, "kind": "image" }]
+```
+
+Save `url` on the document. It is relative on purpose: the API host is never
+written into the database, so moving the backend is an environment change rather
+than a migration. The frontend resolves it through `mediaUrl()`.
+
+PNG, JPEG, WebP, GIF, AVIF, and PDF are accepted, up to 8MB and 12 files per
+request. SVG is refused — it carries scripts and `next/image` will not optimise
+it. Responses are immutable and cached for a year, since replacing a file mints
+a new id.
 
 ## Auth
 

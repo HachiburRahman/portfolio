@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Check, Clock, MapPin } from 'lucide-react';
 import type { About } from '@/types';
+import { mediaUrl } from '@/lib/api';
 import { siteConfig } from '@/lib/site';
 import { Section, SectionHeading } from '@/components/shared/section-heading';
 import { Reveal, RevealGroup, RevealItem } from '@/components/shared/reveal';
@@ -32,7 +33,7 @@ export function AboutSection({ about }: { about: About }) {
             <div className="surface relative overflow-hidden p-2">
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-elevated">
                 <Image
-                  src={about.image || '/hachibur.jpg'}
+                  src={mediaUrl(about.image) || '/hachibur.jpg'}
                   alt={`${siteConfig.name}, ${siteConfig.role}`}
                   fill
                   priority

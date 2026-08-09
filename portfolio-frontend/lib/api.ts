@@ -9,7 +9,9 @@ import type {
   Resume,
   Skill,
   SocialLink,
+  UploadedFile,
 } from '@/types';
+import { siteConfig } from '@/lib/site';
 
 /**
  * Typed API client.
@@ -48,10 +50,17 @@ export async function apiFetch<T>(path: string, opts: RequestInit = {}): Promise
   }
 
   const isWrite = Boolean(opts.method) && opts.method !== 'GET';
+  // A multipart body carries its own `multipart/form-data; boundary=…` header.
+  // Setting Content-Type ourselves would overwrite it, drop the boundary, and
+  // the server would parse zero files out of a perfectly good request.
+  const isMultipart = typeof FormData !== 'undefined' && opts.body instanceof FormData;
 
   const res = await fetch(`${API}${path}`, {
     ...opts,
-    headers: { 'Content-Type': 'application/json', ...opts.headers },
+    headers: {
+      ...(isMultipart ? {} : { 'Content-Type': 'application/json' }),
+      ...opts.headers,
+    },
     credentials: 'include', // send the HTTP-only JWT cookie
     // ISR: public content refreshes every 60s. Writes always hit the network.
     ...(isWrite ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
@@ -126,6 +135,51 @@ export const listItems = <T>(resource: string) =>
 
 export const updateAbout = (body: Partial<About>) => put<About>('/api/about', body);
 export const updateResume = (body: Partial<Resume>) => put<Resume>('/api/resume', body);
+
+/* -------------------------------------------------------------------------- */
+/* Uploads                                                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Send one or many files to the API, which stores the bytes in Atlas and
+ * returns the paths to save on the document.
+ */
+export const uploadFiles = (files: File[]) => {
+  const form = new FormData();
+  for (const file of files) form.append('files', file);
+  return apiFetch<UploadedFile[]>('/api/uploads', { method: 'POST', body: form });
+};
+
+export const listUploads = () => apiFetch<UploadedFile[]>('/api/uploads', { cache: 'no-store' });
+export const deleteUpload = (id: string) => del<{ ok: true }>(`/api/uploads/${id}`);
+
+/**
+ * Resolve a stored media value to something a browser can load.
+ *
+ * Uploads are stored as the relative `/api/uploads/<id>` so the API host is
+ * never baked into the database — moving the backend is an env var change, not
+ * a migration. Anything else (a `/public` path, an external https URL) is
+ * already loadable and passes straight through.
+ */
+export function mediaUrl(src?: string | null): string {
+  if (!src) return '';
+  if (src.startsWith('/api/uploads/')) return `${API}${src}`;
+  return src;
+}
+
+/**
+ * Same, but always fully qualified.
+ *
+ * Open Graph tags and JSON-LD are read by crawlers that have no page to resolve
+ * a relative path against — a bare `/api/uploads/…` in an og:image is simply
+ * ignored, and the link preview falls back to nothing.
+ */
+export function absoluteMediaUrl(src?: string | null): string {
+  const resolved = mediaUrl(src);
+  if (!resolved) return '';
+  if (/^https?:\/\//i.test(resolved)) return resolved;
+  return `${siteConfig.url}${resolved.startsWith('/') ? '' : '/'}${resolved}`;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Resilient wrapper for public pages                                         */

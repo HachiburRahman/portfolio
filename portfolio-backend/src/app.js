@@ -18,7 +18,14 @@ export function createApp() {
   // never set and every rate limit sees the same proxy IP.
   app.set('trust proxy', 1);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      // Helmet defaults to `Cross-Origin-Resource-Policy: same-origin`, which
+      // makes the browser refuse every uploaded image the moment the site and
+      // the API are on different origins — which they always are here.
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(compression());
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
@@ -51,6 +58,12 @@ export function createApp() {
       limit: 300,
       standardHeaders: 'draft-7',
       legacyHeaders: false,
+      // Serving an uploaded image is not an API call in the sense this limit
+      // cares about. Next.js optimises images server-side, so every visitor's
+      // images arrive from one Vercel IP — counting them here would 429 the
+      // whole site's imagery after a few page views. The bytes are immutable
+      // and cached for a year, so the real request volume is tiny.
+      skip: (req) => req.method === 'GET' && req.path.startsWith('/uploads/'),
     }),
   );
 

@@ -5,9 +5,9 @@ import { RevealGroup, RevealItem } from '@/components/shared/reveal';
 /**
  * Skills, grouped by category.
  *
- * Each category gets a labelled band and a grid of chips. Proficiency is drawn
- * as a hairline meter under the name and the number is never printed — "React
- * 90%" invites an argument the page cannot win.
+ * A label on the left, the tools on the right, one row per category. No levels
+ * and no meters: "React 90%" is a number nobody can check and an argument the
+ * page cannot win, and forty-odd of them turned a list into a wall.
  */
 export function SkillsGrid({ skills }: { skills: Skill[] }) {
   if (!skills.length) return null;
@@ -18,7 +18,7 @@ export function SkillsGrid({ skills }: { skills: Skill[] }) {
   }, {});
 
   // Keep a stable reading order regardless of how the API returned them.
-  const ORDER = ['Languages', 'Frontend', 'Backend', 'Database', 'Tools', 'Other'];
+  const ORDER = ['Languages', 'Frontend', 'Backend', 'Database', 'Tools', 'Practices', 'Other'];
   const rank = (name: string) => (ORDER.indexOf(name) === -1 ? 99 : ORDER.indexOf(name));
   const entries = Object.entries(grouped).sort(([a], [b]) => rank(a) - rank(b));
 
@@ -28,58 +28,39 @@ export function SkillsGrid({ skills }: { skills: Skill[] }) {
         icon="⚡"
         eyebrow="What I Work With"
         title="Skills & Technologies"
-        intro="The stack I reach for by default, grouped by where it sits in the system — from the language up through the interface, the API, and the tools around them."
+        intro="The stack I reach for by default, grouped by where it sits in the system."
       />
 
-      <div className="mt-14 space-y-11">
+      <RevealGroup className="mx-auto mt-12 max-w-4xl divide-y divide-border">
         {entries.map(([category, items]) => (
-          <div key={category}>
-            <div className="mb-5 flex items-center gap-4">
-              <h3 className="text-lg font-bold sm:text-xl">{category}</h3>
-              <span className="chip-muted">{items.length}</span>
-              <span aria-hidden className="h-px flex-1 bg-border" />
-            </div>
+          <RevealItem
+            key={category}
+            className="grid gap-x-8 gap-y-3 py-6 first:pt-0 last:pb-0 sm:grid-cols-[8rem_1fr]"
+          >
+            <h3 className="text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-signal sm:pt-2">
+              {category}
+            </h3>
 
-            <RevealGroup
-              as="ul"
-              stagger={0.04}
-              className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-            >
+            <ul className="flex flex-wrap gap-2">
               {items.map((skill) => (
-                <RevealItem as="li" key={skill._id}>
-                  <div className="surface surface-hover group h-full p-3.5 sm:p-4">
-                    <div className="flex items-center gap-3">
-                      {skill.icon && (
-                        <span
-                          aria-hidden
-                          className="grid size-9 shrink-0 place-items-center rounded-lg
-                                     border border-white/[0.06] bg-white/[0.03] text-base"
-                        >
-                          {skill.icon}
-                        </span>
-                      )}
-                      <span className="text-xs font-semibold text-slate-300 transition-colors group-hover:text-foreground sm:text-sm">
-                        {skill.name}
-                      </span>
-                    </div>
-
-                    <div
-                      className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]"
-                      role="img"
-                      aria-label={`${skill.name}: ${skill.proficiency} out of 100`}
-                    >
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-signal/50 to-signal"
-                        style={{ width: `${Math.min(100, Math.max(0, skill.proficiency))}%` }}
-                      />
-                    </div>
-                  </div>
-                </RevealItem>
+                <li
+                  key={skill._id}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.06]
+                             bg-surface px-3.5 py-1.5 text-[0.8125rem] font-medium text-slate-300
+                             transition-colors hover:border-signal/25 hover:text-signal"
+                >
+                  {skill.icon && (
+                    <span aria-hidden className="text-[0.875rem] leading-none">
+                      {skill.icon}
+                    </span>
+                  )}
+                  {skill.name}
+                </li>
               ))}
-            </RevealGroup>
-          </div>
+            </ul>
+          </RevealItem>
         ))}
-      </div>
+      </RevealGroup>
     </Section>
   );
 }

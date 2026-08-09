@@ -99,9 +99,17 @@ Everything on the site is editable from the dashboard — projects, skills,
 experience, education, certifications, social links, the about block, and the
 CV link. Nothing is hard-coded except the identity constants in `lib/site.ts`.
 
-Project cover images are URLs. Host them anywhere (Cloudinary, GitHub, imgur)
-and paste the link; a project with no image gets a typographic placeholder
-rather than a grey box.
+Images and the CV are uploaded, not linked. Drag files onto the field — several
+at once for a project — and the API stores them in MongoDB Atlas and serves them
+from `/api/uploads/<id>`. Nothing lands on the server's disk, so uploads survive
+a Render redeploy. A project with no image gets a typographic placeholder rather
+than a grey box, and the first image is the card cover and the social preview.
+
+Values are stored as the relative `/api/uploads/<id>`, so moving the backend is
+an `NEXT_PUBLIC_API_URL` change rather than a database migration; `mediaUrl()` in
+`lib/api.ts` prefixes the host at render time. Pasted external URLs still work,
+but the host has to be added to `images.remotePatterns` in `next.config.mjs` or
+`next/image` rejects it with a 400.
 
 ---
 

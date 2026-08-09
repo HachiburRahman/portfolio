@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, Download, Sparkles } from 'lucide-react';
 import type { About, Resume, SocialLink } from '@/types';
+import { mediaUrl } from '@/lib/api';
 import { siteConfig } from '@/lib/site';
 import { Reveal } from '@/components/shared/reveal';
+import { Marquee } from '@/components/shared/marquee';
 import { SocialIcon } from '@/components/shared/social-icon';
 import { DevIllustration } from '@/components/shared/dev-illustration';
 
@@ -93,7 +95,7 @@ export function Hero({
 
                 {resume?.fileUrl && (
                   <a
-                    href={resume.fileUrl}
+                    href={mediaUrl(resume.fileUrl)}
                     download
                     className="inline-flex h-12 items-center gap-2.5 rounded-full border border-white/10
                                bg-surface px-7 text-sm font-bold transition-colors
@@ -139,21 +141,12 @@ export function Hero({
         {/* ---- Tech stack --------------------------------------------------- */}
         {techStack.length > 0 && (
           <Reveal delay={0.1} className="mt-16">
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <span className="mr-1 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                Tech Stack
-              </span>
-              {techStack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-white/[0.06] bg-surface px-4 py-2
-                             text-[0.8125rem] font-semibold text-slate-300 shadow-soft
-                             transition-colors hover:border-signal/25 hover:text-signal"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
+            <p className="mb-4 text-center text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Tech Stack
+            </p>
+            {/* Bleeds past the container so the pills scroll in from the screen
+                edge rather than appearing out of a gutter. */}
+            <Marquee items={techStack} className="-mx-4 sm:-mx-6 md:-mx-14 lg:-mx-20" />
           </Reveal>
         )}
 

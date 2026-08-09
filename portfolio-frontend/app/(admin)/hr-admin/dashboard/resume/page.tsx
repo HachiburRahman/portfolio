@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, FileText } from 'lucide-react';
-import { getResume, updateResume } from '@/lib/api';
+import { getResume, mediaUrl, updateResume } from '@/lib/api';
 import { SingletonPage } from '@/components/admin/singleton-page';
 import type { FieldDef, FormValues } from '@/components/admin/fields';
 import type { Resume } from '@/types';
@@ -9,12 +9,11 @@ import type { Resume } from '@/types';
 const FIELDS: FieldDef[] = [
   {
     name: 'fileUrl',
-    label: 'CV file URL',
-    type: 'text',
+    label: 'CV file',
+    type: 'file',
     required: true,
     span: 2,
-    placeholder: '/cv.pdf',
-    help: 'A path under /public, or the Cloudinary URL returned by POST /api/upload. Changing this bumps the version.',
+    help: 'Upload the PDF behind every “Download CV” button. Replacing it bumps the version.',
   },
   {
     name: 'updatedLabel',
@@ -52,7 +51,7 @@ export default function AdminResumePage() {
 
             {typeof values.fileUrl === 'string' && values.fileUrl && (
               <a
-                href={values.fileUrl}
+                href={mediaUrl(values.fileUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center gap-2 rounded-sm border border-input px-4 text-sm font-medium transition-colors hover:border-foreground hover:bg-secondary/50"
@@ -64,11 +63,8 @@ export default function AdminResumePage() {
           </div>
 
           <p className="mt-4 max-w-measure text-[0.8125rem] leading-relaxed text-muted-foreground">
-            Until Cloudinary upload is wired up (Section 17), drop the PDF into{' '}
-            <code className="rounded-sm bg-secondary px-1 py-0.5 font-mono text-[0.75rem]">
-              public/cv.pdf
-            </code>{' '}
-            and leave the URL as <code className="font-mono">/cv.pdf</code>.
+            The uploaded file is stored in MongoDB Atlas and served from the API, so it survives
+            redeploys. Saving a different file bumps the version automatically.
           </p>
         </section>
       )}

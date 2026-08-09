@@ -16,8 +16,7 @@ const skillSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     /** Frontend, Backend, Database, Tools… — drives the grouping on the site. */
     category: { type: String, required: true, trim: true, index: true },
-    proficiency: { type: Number, min: 0, max: 100, default: 80 },
-    /** Emoji or lucide icon name, rendered in the skill chip. */
+    /** Emoji rendered in the skill chip. */
     icon: { type: String, default: '' },
     order: { type: Number, default: 0, index: true },
   },
@@ -46,7 +45,12 @@ const educationSchema = new mongoose.Schema(
     institution: { type: String, required: true, trim: true },
     startDate: { type: String, required: true },
     endDate: { type: String, default: null },
+    /** Free text so a CGPA and a GPA can both be stated in their own scale. */
     grade: { type: String, default: '' },
+    location: { type: String, default: '' },
+    description: { type: String, default: '' },
+    /** Coursework, thesis, awards — bullet points under the description. */
+    highlights: { type: [String], default: [] },
     order: { type: Number, default: 0, index: true },
   },
   opts,
@@ -87,6 +91,8 @@ const aboutSchema = new mongoose.Schema(
     image: { type: String, default: '' },
     location: { type: String, default: '' },
     availability: { type: String, default: '' },
+    /** "Bengali (Native)", "English (Professional)" — shown with education. */
+    languages: { type: [String], default: [] },
     /** Small counters shown under the hero. */
     stats: {
       type: [

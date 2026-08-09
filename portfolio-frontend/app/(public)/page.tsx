@@ -1,4 +1,5 @@
 import {
+  absoluteMediaUrl,
   getAbout,
   getEducation,
   getExperience,
@@ -15,6 +16,7 @@ import { AboutSection } from '@/components/sections/about-section';
 import { SkillsGrid } from '@/components/sections/skills-grid';
 import { ProjectsShowcase } from '@/components/sections/projects-showcase';
 import { ExperienceTimeline } from '@/components/sections/experience-timeline';
+import { EducationSection } from '@/components/sections/education-section';
 import { ContactSection } from '@/components/sections/contact-section';
 
 /** ISR — the home page regenerates every 60s. */
@@ -33,18 +35,23 @@ export default async function HomePage() {
     safe(getResume, emptyResume),
   ]);
 
-  // The hero's chip row: the strongest skill from each category, so the row
-  // reads as a stack rather than five flavours of frontend.
-  const techStack = Object.values(
-    skills.reduce<Record<string, typeof skills>>((acc, s) => {
-      (acc[s.category] ??= []).push(s);
-      return acc;
-    }, {}),
-  )
-    .flatMap((group) => [...group].sort((a, b) => b.proficiency - a.proficiency).slice(0, 2))
-    .sort((a, b) => b.proficiency - a.proficiency)
-    .slice(0, 8)
-    .map((s) => s.name);
+  // The hero's chip row: the first two skills of each category, taken a round
+  // at a time, so the row reads as a stack rather than five flavours of
+  // frontend. Categories arrive in display order, and "Practices" sits it out
+  // because "clean code" is not something to put in a tech-stack chip.
+  const byCategory = Object.values(
+    skills
+      .filter((s) => s.category !== 'Practices')
+      .reduce<Record<string, typeof skills>>((acc, s) => {
+        (acc[s.category] ??= []).push(s);
+        return acc;
+      }, {}),
+  );
+
+  const techStack = [0, 1]
+    .flatMap((i) => byCategory.map((group) => group[i]?.name))
+    .filter((name): name is string => Boolean(name))
+    .slice(0, 8);
 
   // JSON-LD Person schema.
   const personLd = {
@@ -54,10 +61,15 @@ export default async function HomePage() {
     jobTitle: siteConfig.role,
     email: `mailto:${siteConfig.email}`,
     url: siteConfig.url,
-    image: `${siteConfig.url}${about.image}`,
+    image: absoluteMediaUrl(about.image) || `${siteConfig.url}${siteConfig.ogImage}`,
     address: { '@type': 'PostalAddress', addressLocality: siteConfig.location },
     sameAs: socials.filter((s) => s.url.startsWith('http')).map((s) => s.url),
     knowsAbout: skills.map((s) => s.name),
+    alumniOf: education.map((e) => ({
+      '@type': 'EducationalOrganization',
+      name: e.institution,
+    })),
+    knowsLanguage: about.languages ?? [],
   };
 
   return (
@@ -71,7 +83,8 @@ export default async function HomePage() {
       <AboutSection about={about} />
       <SkillsGrid skills={skills} />
       <ProjectsShowcase projects={projects} />
-      <ExperienceTimeline experience={experience} education={education} />
+      <ExperienceTimeline experience={experience} />
+      <EducationSection education={education} languages={about.languages} />
       <ContactSection socials={socials} />
     </>
   );

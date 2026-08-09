@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight, Check, Github } from 'lucide-react';
-import { getProject, getProjects, safe } from '@/lib/api';
+import { absoluteMediaUrl, getProject, getProjects, safe } from '@/lib/api';
 import { siteConfig } from '@/lib/site';
 import { Reveal } from '@/components/shared/reveal';
 import { CaseStudy } from '@/components/sections/case-study';
 import { ProjectCard } from '@/components/sections/project-card';
+import { ProjectCarousel } from '@/components/sections/project-carousel';
 
 export const revalidate = 60;
 
@@ -44,13 +44,13 @@ export async function generateMetadata({
       title: `${project.title} — ${siteConfig.name}`,
       description: project.description,
       url: `${siteConfig.url}/projects/${project.slug}`,
-      images: project.images?.length ? [project.images[0]] : [siteConfig.ogImage],
+      images: [absoluteMediaUrl(project.images?.[0]) || siteConfig.ogImage],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${project.title} — ${siteConfig.name}`,
       description: project.description,
-      images: project.images?.length ? [project.images[0]] : [siteConfig.ogImage],
+      images: [absoluteMediaUrl(project.images?.[0]) || siteConfig.ogImage],
     },
   };
 }
@@ -70,7 +70,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
     url: `${siteConfig.url}/projects/${project.slug}`,
     author: { '@type': 'Person', name: siteConfig.name, url: siteConfig.url },
     keywords: project.techStack.join(', '),
-    ...(project.images?.length ? { image: project.images[0] } : {}),
+    ...(project.images?.length ? { image: absoluteMediaUrl(project.images[0]) } : {}),
   };
 
   return (
@@ -148,23 +148,12 @@ export default async function ProjectPage({ params }: { params: { slug: string }
             </Reveal>
           </header>
 
-          {/* ---- Cover ----------------------------------------------------- */}
-          {project.images?.[0] && (
+          {/* ---- Screenshots ------------------------------------------------ */}
+          {project.images?.length ? (
             <Reveal delay={0.12} className="mt-12">
-              <div className="surface relative aspect-[16/9] overflow-hidden p-2">
-                <div className="relative h-full w-full overflow-hidden rounded-xl">
-                  <Image
-                    src={project.images[0]}
-                    alt={`${project.title} interface`}
-                    fill
-                    priority
-                    sizes="(max-width: 1280px) 100vw, 1200px"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
+              <ProjectCarousel images={project.images} title={project.title} />
             </Reveal>
-          )}
+          ) : null}
 
           {/* ---- Body + stack ---------------------------------------------- */}
           <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:gap-12">
@@ -215,29 +204,6 @@ export default async function ProjectPage({ params }: { params: { slug: string }
             </div>
           </div>
 
-          {/* ---- Remaining images ------------------------------------------ */}
-          {project.images && project.images.length > 1 && (
-            <Reveal className="mt-16">
-              <h2 className="text-[0.625rem] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-                Gallery
-              </h2>
-              <div className="mt-6 grid gap-6 sm:grid-cols-2">
-                {project.images.slice(1).map((src, i) => (
-                  <div key={src} className="surface relative aspect-[16/10] overflow-hidden p-2">
-                    <div className="relative h-full w-full overflow-hidden rounded-xl">
-                      <Image
-                        src={src}
-                        alt={`${project.title} screenshot ${i + 2}`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 50vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          )}
         </div>
       </article>
 

@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { UploadField } from './upload-field';
 
 /**
  * Field definitions used by EntityForm.
@@ -25,7 +26,13 @@ export type FieldType =
   | 'switch'
   | 'tags'
   | 'list'
-  | 'select';
+  | 'select'
+  /** One uploaded image. Value is a single path string. */
+  | 'image'
+  /** Many uploaded images, ordered — the first is the cover. Value is string[]. */
+  | 'images'
+  /** One uploaded PDF. Value is a single path string. */
+  | 'file';
 
 export interface FieldDef {
   name: string;
@@ -215,6 +222,32 @@ export function Field({
               aria-describedby={describedBy}
             />
           </div>
+        );
+
+      case 'images':
+        return (
+          <UploadField
+            id={id}
+            multiple
+            accept="image"
+            value={Array.isArray(value) ? (value as string[]) : []}
+            onChange={onChange}
+            describedBy={describedBy}
+            invalid={!!error}
+          />
+        );
+
+      case 'image':
+      case 'file':
+        return (
+          <UploadField
+            id={id}
+            accept={def.type === 'file' ? 'document' : 'image'}
+            value={typeof value === 'string' ? value : ''}
+            onChange={onChange}
+            describedBy={describedBy}
+            invalid={!!error}
+          />
         );
 
       case 'tags':

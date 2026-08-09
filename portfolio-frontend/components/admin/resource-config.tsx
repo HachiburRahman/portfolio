@@ -108,11 +108,10 @@ export const PROJECTS: ResourceConfig = {
     { name: 'techStack', label: 'Tech stack', type: 'tags', span: 2, placeholder: 'React, Express…' },
     {
       name: 'images',
-      label: 'Image URLs',
-      type: 'tags',
+      label: 'Images',
+      type: 'images',
       span: 2,
-      placeholder: 'https://res.cloudinary.com/…',
-      help: 'The first image is used as the cover and the OG image.',
+      help: 'The first image is the card cover and the social preview. Drag files in, then reorder.',
     },
     { name: 'githubUrl', label: 'GitHub URL', type: 'url', placeholder: 'https://github.com/…' },
     { name: 'liveUrl', label: 'Live URL', type: 'url', placeholder: 'https://…' },
@@ -145,7 +144,7 @@ export const SKILLS: ResourceConfig = {
   plural: 'Skills',
   description: 'Grouped by category on the home and about pages.',
   labelOf: (r) => String(r.name ?? 'this skill'),
-  defaults: { name: '', category: 'Frontend', proficiency: 70, icon: '', order: 0 },
+  defaults: { name: '', category: 'Frontend', icon: '', order: 0 },
   fields: [
     { name: 'name', label: 'Name', type: 'text', required: true, placeholder: 'React' },
     {
@@ -153,35 +152,29 @@ export const SKILLS: ResourceConfig = {
       label: 'Category',
       type: 'select',
       required: true,
-      options: ['Languages', 'Frontend', 'Backend', 'Database', 'Tools', 'Other'],
+      options: ['Languages', 'Frontend', 'Backend', 'Database', 'Tools', 'Practices', 'Other'],
     },
     {
-      name: 'proficiency',
-      label: 'Proficiency',
-      type: 'number',
-      min: 0,
-      max: 100,
-      help: '0–100. Drawn as a hairline meter.',
+      name: 'icon',
+      label: 'Icon',
+      type: 'text',
+      placeholder: '⚛️',
+      help: 'One emoji, shown inside the chip. Leave blank for none.',
     },
-    { name: 'order', label: 'Order', type: 'number', min: 0 },
+    { name: 'order', label: 'Order', type: 'number', min: 0, help: 'Lower numbers come first.' },
   ],
   columns: [
-    { key: 'name', label: 'Name', render: (r) => <span className="font-medium">{String(r.name)}</span> },
-    { key: 'category', label: 'Category', render: (r) => <Badge>{String(r.category)}</Badge> },
     {
-      key: 'proficiency',
-      label: 'Level',
+      key: 'name',
+      label: 'Name',
       render: (r) => (
-        <div className="flex items-center gap-2.5">
-          <div className="h-px w-20 bg-border">
-            <div className="h-px bg-signal" style={{ width: `${Number(r.proficiency) || 0}%` }} />
-          </div>
-          <span className="font-mono text-[0.6875rem] tabular-nums text-muted-foreground">
-            {String(r.proficiency)}
-          </span>
-        </div>
+        <span className="flex items-center gap-2 font-medium">
+          {r.icon ? <span aria-hidden>{String(r.icon)}</span> : null}
+          {String(r.name)}
+        </span>
       ),
     },
+    { key: 'category', label: 'Category', render: (r) => <Badge>{String(r.category)}</Badge> },
     { key: 'order', label: 'Order', className: 'tabular-nums' },
   ],
 };
@@ -199,6 +192,7 @@ export const EXPERIENCE: ResourceConfig = {
     endDate: null,
     location: '',
     description: '',
+    highlights: [],
     order: 0,
   },
   fields: [
@@ -209,6 +203,14 @@ export const EXPERIENCE: ResourceConfig = {
     { name: 'location', label: 'Location', type: 'text', placeholder: 'Dhaka · Remote' },
     { name: 'order', label: 'Order', type: 'number', min: 0 },
     { name: 'description', label: 'Description', type: 'textarea', span: 2 },
+    {
+      name: 'highlights',
+      label: 'Highlights',
+      type: 'list',
+      span: 2,
+      placeholder: 'One bullet per block, separated by a blank line.',
+      help: 'The ticked bullets under the description.',
+    },
   ],
   columns: [
     { key: 'role', label: 'Role', render: (r) => <span className="font-medium">{String(r.role)}</span> },
@@ -229,20 +231,68 @@ export const EDUCATION: ResourceConfig = {
   resource: 'education',
   singular: 'Qualification',
   plural: 'Education',
-  description: 'Degrees and study, shown beside experience.',
+  description: 'The educational background section on the home and about pages.',
   labelOf: (r) => String(r.degree ?? 'this entry'),
-  defaults: { degree: '', institution: '', startDate: '', endDate: null, grade: '', order: 0 },
+  defaults: {
+    degree: '',
+    institution: '',
+    startDate: '',
+    endDate: null,
+    grade: '',
+    location: '',
+    description: '',
+    highlights: [],
+    order: 0,
+  },
   fields: [
-    { name: 'degree', label: 'Degree', type: 'text', required: true, span: 2 },
+    {
+      name: 'degree',
+      label: 'Degree / qualification',
+      type: 'text',
+      required: true,
+      span: 2,
+      placeholder: 'B.Sc. in Computer Science & Engineering',
+    },
     { name: 'institution', label: 'Institution', type: 'text', required: true, span: 2 },
     { name: 'startDate', label: 'Start date', type: 'date', required: true },
     { name: 'endDate', label: 'End date', type: 'date', help: 'Leave blank if ongoing.' },
-    { name: 'grade', label: 'Grade', type: 'text', placeholder: 'CGPA 3.7' },
-    { name: 'order', label: 'Order', type: 'number', min: 0 },
+    {
+      name: 'grade',
+      label: 'Result',
+      type: 'text',
+      placeholder: 'CGPA 3.62 / 4.00',
+      help: 'Lead with the scheme — CGPA, GPA, Grade — and keep the scale attached.',
+    },
+    { name: 'location', label: 'Location', type: 'text', placeholder: 'Dhaka, Bangladesh' },
+    { name: 'order', label: 'Order', type: 'number', min: 0, help: 'Lower numbers come first.' },
+    {
+      name: 'description',
+      label: 'Description',
+      type: 'textarea',
+      span: 2,
+      placeholder: 'One or two sentences on the programme.',
+    },
+    {
+      name: 'highlights',
+      label: 'Highlights',
+      type: 'list',
+      span: 2,
+      placeholder: 'Coursework, thesis, awards — one per block, separated by a blank line.',
+    },
   ],
   columns: [
     { key: 'degree', label: 'Degree', render: (r) => <span className="font-medium">{String(r.degree)}</span> },
     { key: 'institution', label: 'Institution' },
+    {
+      key: 'grade',
+      label: 'Result',
+      render: (r) =>
+        r.grade ? (
+          <Badge variant="signal">{String(r.grade)}</Badge>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
     {
       key: 'startDate',
       label: 'Period',

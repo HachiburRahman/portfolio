@@ -1,8 +1,8 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, Check, Github } from 'lucide-react';
 import type { Project } from '@/types';
 import { cn } from '@/lib/utils';
+import { ProjectCardMedia } from './project-card-media';
 
 /**
  * Project card.
@@ -21,50 +21,12 @@ export function ProjectCard({
   index: number;
   className?: string;
 }) {
-  const cover = project.images?.[0];
   const meta = [project.category, project.year, project.status].filter(Boolean);
 
   return (
     <article className={cn('surface surface-hover group flex flex-col overflow-hidden', className)}>
       {/* ---- Cover ------------------------------------------------------- */}
-      <Link
-        href={`/projects/${project.slug}`}
-        tabIndex={-1}
-        aria-hidden={!!cover}
-        className="relative block h-52 overflow-hidden sm:h-60 md:h-64"
-      >
-        {cover ? (
-          <Image
-            src={cover}
-            alt=""
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          // No cover uploaded yet. A typographic panel beats a grey box, and it
-          // keeps every card the same height while the images are missing.
-          <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-signal/[0.09] via-elevated to-indigo-500/[0.07]">
-            <div
-              aria-hidden
-              className="absolute inset-0 opacity-[0.5]"
-              style={{
-                backgroundImage:
-                  'linear-gradient(hsl(188 94% 53% / 0.06) 1px, transparent 1px), linear-gradient(90deg, hsl(188 94% 53% / 0.06) 1px, transparent 1px)',
-                backgroundSize: '28px 28px',
-              }}
-            />
-            <span
-              aria-hidden
-              className="absolute inset-0 grid place-items-center font-mono text-[6rem]
-                         font-bold leading-none text-white/[0.06] transition-transform
-                         duration-500 group-hover:scale-110"
-            >
-              {String(index + 1).padStart(2, '0')}
-            </span>
-          </div>
-        )}
-      </Link>
+      <ProjectCardMedia images={project.images ?? []} slug={project.slug} index={index} />
 
       {/* ---- Body -------------------------------------------------------- */}
       <div className="flex flex-1 flex-col p-5 sm:p-6 md:p-7">

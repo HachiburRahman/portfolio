@@ -18,6 +18,24 @@ export function formatDateRange(start: string, end?: string | null): string {
   return `${formatMonthYear(start)} — ${formatMonthYear(end)}`;
 }
 
+/** Year only — used for the four-digit year. */
+function year(date?: string | null): string {
+  if (!date) return 'Present';
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? date : String(d.getFullYear());
+}
+
+/**
+ * "2022 — 2026", collapsing to "2020" when a qualification starts and ends in
+ * the same year. Academic records are quoted in years, not months, so a public
+ * exam sat in one year should not read as "Jan 2020 — Dec 2020".
+ */
+export function formatYearRange(start: string, end?: string | null): string {
+  const from = year(start);
+  const to = year(end);
+  return from === to ? from : `${from} — ${to}`;
+}
+
 /** "12 Mar 2026, 14:30" — used in the admin inbox. */
 export function formatDateTime(date?: string): string {
   if (!date) return '—';

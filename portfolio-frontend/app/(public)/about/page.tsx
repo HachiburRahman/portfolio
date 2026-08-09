@@ -8,6 +8,7 @@ import {
   getExperience,
   getResume,
   getSkills,
+  mediaUrl,
   safe,
 } from '@/lib/api';
 import { emptyAbout, emptyResume } from '@/lib/fallbacks';
@@ -16,6 +17,7 @@ import { formatMonthYear } from '@/lib/utils';
 import { Reveal, RevealGroup, RevealItem } from '@/components/shared/reveal';
 import { PageHero, Section, SectionHeading } from '@/components/shared/section-heading';
 import { ExperienceTimeline } from '@/components/sections/experience-timeline';
+import { EducationSection } from '@/components/sections/education-section';
 import { SkillsGrid } from '@/components/sections/skills-grid';
 
 export const revalidate = 60;
@@ -58,7 +60,7 @@ export default async function AboutPage() {
               <div className="surface relative overflow-hidden p-2">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-elevated">
                   <Image
-                    src={about.image || '/hachibur.jpg'}
+                    src={mediaUrl(about.image) || '/hachibur.jpg'}
                     alt={`${siteConfig.name}, ${siteConfig.role}`}
                     fill
                     priority
@@ -107,7 +109,7 @@ export default async function AboutPage() {
             {resume?.fileUrl && (
               <Reveal delay={0.1}>
                 <a
-                  href={resume.fileUrl}
+                  href={mediaUrl(resume.fileUrl)}
                   download
                   className="mt-6 inline-flex h-12 items-center gap-2.5 rounded-full bg-signal px-7
                              text-sm font-bold text-primary-foreground transition-all
@@ -127,7 +129,9 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <ExperienceTimeline experience={experience} education={education} />
+      <ExperienceTimeline experience={experience} />
+
+      <EducationSection education={education} languages={about.languages} />
 
       <SkillsGrid skills={skills} />
 

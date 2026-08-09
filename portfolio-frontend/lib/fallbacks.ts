@@ -21,6 +21,7 @@ export const emptyAbout: About = {
   image: '/hachibur.jpg',
   location: siteConfig.location,
   availability: '',
+  languages: [],
   stats: [],
 };
 

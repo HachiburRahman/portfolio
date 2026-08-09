@@ -16,7 +16,10 @@ const projectSchema = new mongoose.Schema(
     /** Long-form markdown case study. */
     content: { type: String, default: '' },
     techStack: { type: [String], default: [] },
-    /** Image URLs. The first one is the card image and the OG image. */
+    /**
+     * Uploaded image paths — `/api/uploads/<id>`, see upload.model.js. The
+     * first one is the card image and the OG image.
+     */
     images: { type: [String], default: [] },
     githubUrl: { type: String, default: '' },
     liveUrl: { type: String, default: '' },

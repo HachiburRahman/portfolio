@@ -12,11 +12,13 @@ import {
 import { resourceRouter, singletonRouter } from './resource.routes.js';
 import authRoutes from './auth.routes.js';
 import messageRoutes from './message.routes.js';
+import uploadRoutes from './upload.routes.js';
 
 const router = Router();
 
 router.use('/auth', authRoutes);
 router.use('/messages', messageRoutes);
+router.use('/uploads', uploadRoutes);
 
 router.use('/projects', resourceRouter(Project, { bySlug: true }));
 router.use('/skills', resourceRouter(Skill));

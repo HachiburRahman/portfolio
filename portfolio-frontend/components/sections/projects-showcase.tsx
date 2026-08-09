@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Project } from '@/types';
+import { nextProject } from '@/lib/site';
 import { Section, SectionHeading } from '@/components/shared/section-heading';
 import { RevealGroup, RevealItem } from '@/components/shared/reveal';
 import { ProjectCard } from './project-card';
+import { NextProjectCard } from './next-project-card';
 
 /** Featured projects on the home page. The full grid lives at /projects. */
 export function ProjectsShowcase({ projects }: { projects: Project[] }) {
@@ -27,6 +29,14 @@ export function ProjectsShowcase({ projects }: { projects: Project[] }) {
             <ProjectCard project={project} index={i} className="h-full" />
           </RevealItem>
         ))}
+
+        {/* Closes the grid with what is coming next. Fixed copy from
+            lib/site.ts — it is not a project record. */}
+        {nextProject.show && (
+          <RevealItem as="div" className="h-full">
+            <NextProjectCard className="h-full" />
+          </RevealItem>
+        )}
       </RevealGroup>
 
       <div className="mt-12 flex justify-center">

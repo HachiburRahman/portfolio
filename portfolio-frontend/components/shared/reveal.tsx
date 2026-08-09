@@ -55,7 +55,7 @@ export function RevealGroup({
   children: ReactNode;
   className?: string;
   stagger?: number;
-  as?: 'div' | 'ul' | 'section';
+  as?: 'div' | 'ul' | 'ol' | 'section';
 }) {
   const reduce = useReducedMotion();
   const MotionTag = motion[as];

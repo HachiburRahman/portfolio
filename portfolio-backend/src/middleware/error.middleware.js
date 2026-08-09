@@ -28,6 +28,21 @@ export function errorHandler(err, _req, res, _next) {
     message = `Invalid ${err.path}`;
   }
 
+  // Multer rejects oversized or excessive files by throwing, not by calling
+  // next(ApiError) — without this the admin sees a 500 for a file that is
+  // simply too big.
+  if (err.name === 'MulterError') {
+    status = 400;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      status = 413;
+      message = 'That file is larger than 8MB. Compress it and try again.';
+    } else if (err.code === 'LIMIT_FILE_COUNT') {
+      message = 'Too many files at once — 12 is the limit.';
+    } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+      message = `Unexpected upload field "${err.field}" — files must be sent as "files".`;
+    }
+  }
+
   // Unique index violation.
   if (err.code === 11000) {
     status = 409;

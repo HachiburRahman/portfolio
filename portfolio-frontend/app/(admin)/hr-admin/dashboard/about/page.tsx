@@ -26,10 +26,9 @@ const FIELDS: FieldDef[] = [
   {
     name: 'image',
     label: 'Profile image',
-    type: 'text',
+    type: 'image',
     span: 2,
-    placeholder: '/hachibur.jpg',
-    help: 'A path under /public, or a Cloudinary URL.',
+    help: 'The portrait in the hero and on the about page. Leave empty to fall back to /hachibur.jpg.',
   },
   { name: 'location', label: 'Location', type: 'text', placeholder: 'Dhaka, Bangladesh' },
   {
@@ -45,6 +44,14 @@ const FIELDS: FieldDef[] = [
     span: 2,
     placeholder: 'MERN stack, Real-time systems…',
     help: 'The checklist beside the about section.',
+  },
+  {
+    name: 'languages',
+    label: 'Languages',
+    type: 'tags',
+    span: 2,
+    placeholder: 'Bengali (Native), English (Professional)…',
+    help: 'Listed under the educational background section.',
   },
   {
     name: 'longBio',

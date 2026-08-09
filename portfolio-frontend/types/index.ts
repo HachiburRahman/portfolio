@@ -21,7 +21,7 @@ export interface Project extends BaseDoc {
   /** Long-form case study, markdown-ish. Rendered on /projects/[slug]. */
   content?: string;
   techStack: string[];
-  /** Cloudinary URLs. The first image is used as the OG image. */
+  /** Uploaded image paths. The first is the cover and the OG image. */
   images: string[];
   githubUrl?: string;
   liveUrl?: string;
@@ -41,8 +41,6 @@ export interface Skill extends BaseDoc {
   name: string;
   /** Frontend, Backend, Database, Tools… */
   category: string;
-  /** 0–100. Rendered as a hairline meter, not a star rating. */
-  proficiency: number;
   /** Emoji rendered in the skill chip. */
   icon?: string;
   order: number;
@@ -67,7 +65,12 @@ export interface Education extends BaseDoc {
   institution: string;
   startDate: string;
   endDate?: string | null;
+  /** Free text so a CGPA and a GPA can each state their own scale. */
   grade?: string;
+  location?: string;
+  description?: string;
+  /** Coursework, thesis, awards — bullets under the description. */
+  highlights?: string[];
   order: number;
 }
 
@@ -98,13 +101,15 @@ export interface About extends BaseDoc {
   longBio?: string[];
   location?: string;
   availability?: string;
+  /** "Bengali (Native)", "English (Professional)" — shown with education. */
+  languages?: string[];
   /** Small counters shown under the hero. */
   stats?: { label: string; value: string }[];
 }
 
 /** Singleton — one document, edited in place. */
 export interface Resume extends BaseDoc {
-  /** Cloudinary URL of the current CV. */
+  /** Uploaded path of the current CV. */
   fileUrl: string;
   version: number;
   /** Human label shown next to the download button, e.g. "Updated Aug 2026". */
@@ -117,6 +122,22 @@ export interface Message extends BaseDoc {
   email: string;
   message: string;
   read: boolean;
+}
+
+/**
+ * A file uploaded through the dashboard. The bytes live in MongoDB Atlas; this
+ * is what `POST /api/uploads` returns and what the media picker lists.
+ */
+export interface UploadedFile {
+  _id: string;
+  /** Relative path — `/api/uploads/<id>`. Pass through `mediaUrl()` to load. */
+  url: string;
+  filename: string;
+  contentType: string;
+  /** Bytes. */
+  size: number;
+  kind: 'image' | 'document';
+  createdAt?: string;
 }
 
 /** The single seeded admin (Section 10). */
